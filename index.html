@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>诗中有签</title>
+  <style>
+    :root {
+      --paper: #f7eedc;
+      --paper-deep: #ead8b8;
+      --ink: #2f2924;
+      --ink-light: #6c6258;
+      --seal: #9f2f24;
+      --gold: #b58a42;
+      --wood: #6e3f27;
+      --shadow: rgba(51, 36, 20, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255,255,255,.5), transparent 25%),
+        radial-gradient(circle at 85% 15%, rgba(181,138,66,.14), transparent 26%),
+        linear-gradient(135deg, #efe0c3 0%, #f9f1df 42%, #e3cfae 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .35;
+      background-image:
+        linear-gradient(90deg, rgba(92,70,43,.08) 1px, transparent 1px),
+        linear-gradient(rgba(92,70,43,.05) 1px, transparent 1px);
+      background-size: 22px 22px;
+      mix-blend-mode: multiply;
+    }
+
+    .mountains {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 38vh;
+      pointer-events: none;
+      opacity: .36;
+      background:
+        linear-gradient(to top, rgba(50,44,39,.16), transparent 78%),
+        url("data:image/svg+xml,%3Csvg width='1400' height='420' viewBox='0 0 1400 420' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 310 C130 250 210 268 315 188 C420 108 495 213 586 145 C697 62 790 170 870 132 C1007 66 1070 178 1190 142 C1284 114 1350 165 1400 135 L1400 420 L0 420Z' fill='%23372f28' fill-opacity='.52'/%3E%3Cpath d='M0 355 C160 290 280 340 430 245 C570 158 632 300 760 220 C900 132 1020 246 1166 196 C1270 160 1340 210 1400 184 L1400 420 L0 420Z' fill='%23372f28' fill-opacity='.28'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: bottom center;
+    }
+
+    .page {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px 42px;
+    }
+
+    .card {
+      width: min(440px, 94vw);
+      min-height: 720px;
+      position: relative;
+      border-radius: 34px;
+      padding: 34px 26px 28px;
+      background:
+        radial-gradient(circle at 50% 3%, rgba(255,255,255,.75), transparent 28%),
+        linear-gradient(180deg, rgba(255,250,238,.82), rgba(238,220,184,.88));
+      border: 1px solid rgba(116, 84, 44, .24);
+      box-shadow: 0 26px 80px rgba(66, 43, 20, .22), inset 0 0 0 1px rgba(255,255,255,.45);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(151, 87, 40, .22);
+      border-radius: 26px;
+      pointer-events: none;
+    }
+
+    .top-mark {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-light);
+      font-size: 13px;
+      letter-spacing: .38em;
+      writing-mode: horizontal-tb;
+    }
+
+    .top-mark::before,
+    .top-mark::after {
+      content: "";
+      width: 44px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(111,78,39,.55), transparent);
+    }
+
+    h1 {
+      margin: 24px 0 8px;
+      text-align: center;
+      font-size: 42px;
+      line-height: 1.1;
+      letter-spacing: .16em;
+      font-weight: 600;
+      text-shadow: 0 2px 0 rgba(255,255,255,.55);
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      text-align: center;
+      color: var(--ink-light);
+      font-size: 15px;
+      letter-spacing: .12em;
+      line-height: 1.9;
+    }
+
+    .stage {
+      position: relative;
+      height: 285px;
+      margin: 24px auto 6px;
+    }
+
+    .moon {
+      position: absolute;
+      width: 108px;
+      height: 108px;
+      border-radius: 999px;
+      left: 50%;
+      top: 24px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle at 35% 32%, #fffaf0, #d9c49a 78%);
+      opacity: .45;
+      filter: blur(.2px);
+      box-shadow: 0 0 30px rgba(255, 239, 190, .35);
+    }
+
+    .lot-container {
+      position: absolute;
+      width: 168px;
+      height: 220px;
+      left: 50%;
+      top: 48px;
+      transform: translateX(-50%);
+      transform-origin: 50% 86%;
+      transition: transform .25s ease;
+    }
+
+    .lot-container.shake {
+      animation: shake 0.9s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(-50%) rotate(0deg); }
+      15% { transform: translateX(-50%) rotate(-7deg); }
+      30% { transform: translateX(-50%) rotate(7deg); }
+      45% { transform: translateX(-50%) rotate(-6deg); }
+      60% { transform: translateX(-50%) rotate(5deg); }
+      75% { transform: translateX(-50%) rotate(-3deg); }
+    }
+
+    .sticks {
+      position: absolute;
+      left: 50%;
+      top: 2px;
+      width: 168px;
+      height: 162px;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    .stick {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      width: 18px;
+      height: 150px;
+      border-radius: 8px 8px 2px 2px;
+      transform-origin: 50% 100%;
+      background:
+        linear-gradient(90deg, rgba(72,45,22,.18), transparent 12%, rgba(255,246,214,.18) 50%, transparent 88%, rgba(72,45,22,.16)),
+        repeating-linear-gradient(90deg, rgba(88,58,30,.14) 0 1px, transparent 1px 6px),
+        repeating-linear-gradient(180deg, transparent 0 42px, rgba(116,78,39,.22) 42px 44px, rgba(255,242,205,.18) 44px 45px, transparent 45px 84px),
+        linear-gradient(180deg, #d7b47a 0%, #c18d50 52%, #9c6534 100%);
+      border: 1px solid rgba(92,56,27,.34);
+      box-shadow:
+        inset 0 1px 1px rgba(255,246,216,.42),
+        inset 0 -2px 3px rgba(75,43,18,.18),
+        0 7px 10px rgba(44,26,13,.12);
+    }
+
+    .stick::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      top: 12px;
+      bottom: 7px;
+      border-radius: 4px;
+      background:
+        linear-gradient(90deg, transparent 0 42%, rgba(255,246,216,.22) 43% 55%, transparent 56%),
+        repeating-linear-gradient(90deg, rgba(66,42,20,.13) 0 1px, transparent 1px 7px);
+      opacity: .68;
+      pointer-events: none;
+    }
+
+    .stick::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      top: 2px;
+      height: 8px;
+      border-radius: 8px 8px 3px 3px;
+      background: rgba(255,241,202,.23);
+      border-bottom: 1px solid rgba(91,57,30,.16);
+    }
+
+    .stick:nth-child(1) { transform: translateX(-50%) rotate(-29deg); height: 138px; margin-left: -8px; }
+    .stick:nth-child(2) { transform: translateX(-50%) rotate(-18deg); height: 154px; margin-left: -4px; }
+    .stick:nth-child(3) { transform: translateX(-50%) rotate(-7deg); height: 146px; margin-left: -1px; }
+    .stick:nth-child(4) { transform: translateX(-50%) rotate(5deg); height: 158px; margin-left: 2px; }
+    .stick:nth-child(5) { transform: translateX(-50%) rotate(16deg); height: 145px; margin-left: 6px; }
+    .stick:nth-child(6) { transform: translateX(-50%) rotate(27deg); height: 136px; margin-left: 10px; }
+
+    .lot-container.shake .stick:nth-child(1) { animation: stickShake1 0.9s ease-in-out; }
+    .lot-container.shake .stick:nth-child(2) { animation: stickShake2 0.9s ease-in-out; }
+    .lot-container.shake .stick:nth-child(3) { animation: stickShake3 0.9s ease-in-out; }
+    .lot-container.shake .stick:nth-child(4) { animation: stickShake4 0.9s ease-in-out; }
+    .lot-container.shake .stick:nth-child(5) { animation: stickShake5 0.9s ease-in-out; }
+    .lot-container.shake .stick:nth-child(6) { animation: stickShake6 0.9s ease-in-out; }
+
+    @keyframes stickShake1 {
+      0%,100% { transform: translateX(-50%) rotate(-29deg); }
+      20% { transform: translateX(-50%) rotate(-39deg); }
+      45% { transform: translateX(-50%) rotate(-18deg); }
+      70% { transform: translateX(-50%) rotate(-34deg); }
+    }
+
+    @keyframes stickShake2 {
+      0%,100% { transform: translateX(-50%) rotate(-18deg); }
+      18% { transform: translateX(-50%) rotate(-29deg); }
+      42% { transform: translateX(-50%) rotate(-7deg); }
+      72% { transform: translateX(-50%) rotate(-23deg); }
+    }
+
+    @keyframes stickShake3 {
+      0%,100% { transform: translateX(-50%) rotate(-7deg); }
+      22% { transform: translateX(-50%) rotate(-17deg); }
+      48% { transform: translateX(-50%) rotate(4deg); }
+      76% { transform: translateX(-50%) rotate(-12deg); }
+    }
+
+    @keyframes stickShake4 {
+      0%,100% { transform: translateX(-50%) rotate(5deg); }
+      18% { transform: translateX(-50%) rotate(15deg); }
+      45% { transform: translateX(-50%) rotate(-6deg); }
+      73% { transform: translateX(-50%) rotate(10deg); }
+    }
+
+    @keyframes stickShake5 {
+      0%,100% { transform: translateX(-50%) rotate(16deg); }
+      20% { transform: translateX(-50%) rotate(28deg); }
+      46% { transform: translateX(-50%) rotate(6deg); }
+      74% { transform: translateX(-50%) rotate(21deg); }
+    }
+
+    @keyframes stickShake6 {
+      0%,100% { transform: translateX(-50%) rotate(27deg); }
+      17% { transform: translateX(-50%) rotate(40deg); }
+      43% { transform: translateX(-50%) rotate(16deg); }
+      72% { transform: translateX(-50%) rotate(32deg); }
+    }
+
+    .chosen-stick {
+      position: absolute;
+      left: 50%;
+      top: 12px;
+      width: 20px;
+      height: 162px;
+      z-index: 3;
+      transform: translateX(-50%) translateY(44px) rotate(5deg);
+      opacity: 0;
+      transform-origin: 50% 100%;
+      border-radius: 8px 8px 2px 2px;
+      background:
+        linear-gradient(90deg, rgba(72,45,22,.18), transparent 12%, rgba(255,246,214,.22) 50%, transparent 88%, rgba(72,45,22,.16)),
+        repeating-linear-gradient(90deg, rgba(88,58,30,.14) 0 1px, transparent 1px 6px),
+        repeating-linear-gradient(180deg, transparent 0 42px, rgba(116,78,39,.22) 42px 44px, rgba(255,242,205,.18) 44px 45px, transparent 45px 84px),
+        linear-gradient(180deg, #dfbd82 0%, #c79252 52%, #9b6331 100%);
+      border: 1px solid rgba(92,56,27,.34);
+      box-shadow:
+        inset 0 1px 1px rgba(255,246,216,.45),
+        inset 0 -2px 3px rgba(75,43,18,.2),
+        0 10px 18px rgba(44,26,13,.2);
+    }
+
+    .chosen-stick::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 18px;
+      bottom: 10px;
+      border-radius: 4px;
+      background:
+        linear-gradient(90deg, transparent 0 42%, rgba(255,246,216,.25) 43% 55%, transparent 56%),
+        repeating-linear-gradient(90deg, rgba(66,42,20,.13) 0 1px, transparent 1px 7px);
+      opacity: .7;
+    }
+
+    .chosen-stick::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      top: 2px;
+      height: 8px;
+      border-radius: 8px 8px 3px 3px;
+      background: rgba(255,241,202,.25);
+      border-bottom: 1px solid rgba(91,57,30,.16);
+    }
+
+    .chosen-stick.show {
+      animation: riseStick 1.1s ease forwards;
+    }
+
+    @keyframes riseStick {
+      0% { opacity: 0; transform: translateX(-50%) translateY(46px) rotate(5deg); }
+      35% { opacity: 1; }
+      100% { opacity: 1; transform: translateX(-50%) translateY(-70px) rotate(5deg); }
+    }
+
+    .tube-back,
+    .tube-front {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 132px;
+      height: 150px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .tube-back {
+      z-index: 1;
+    }
+
+    .tube-front {
+      z-index: 4;
+    }
+
+    .tube-mouth {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 132px;
+      height: 34px;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 50% 48%, #2d1a10 0%, #422718 48%, #7a4d27 72%, #bd8546 100%);
+      border: 1px solid rgba(76,46,22,.42);
+      box-shadow:
+        inset 0 -7px 12px rgba(0,0,0,.26),
+        inset 0 3px 5px rgba(255,232,171,.22),
+        0 4px 8px rgba(54,31,15,.10);
+    }
+
+    .tube-body {
+      position: absolute;
+      top: 17px;
+      left: 8px;
+      width: 116px;
+      height: 128px;
+      border-radius: 8px 8px 34px 34px;
+      transform-origin: 50% 12%;
+      background:
+        radial-gradient(ellipse at 50% 82%, rgba(54,36,18,.26), transparent 45%),
+        linear-gradient(90deg, rgba(255,238,184,.24), transparent 13%, rgba(57,34,16,.2) 76%, rgba(255,238,184,.16)),
+        repeating-linear-gradient(90deg, rgba(60,36,17,.15) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(180deg, transparent 0 34px, rgba(85,53,25,.24) 34px 36px, rgba(255,237,185,.22) 36px 38px, transparent 38px 76px),
+        linear-gradient(180deg, #c79a5b 0%, #9a6232 58%, #704522 100%);
+      box-shadow:
+        0 18px 24px rgba(48,29,13,.18),
+        inset 3px 0 5px rgba(255,236,180,.2),
+        inset -5px 0 10px rgba(55,31,14,.26),
+        inset 0 0 18px rgba(45,22,12,.16);
+      border: 1px solid rgba(79,45,25,.4);
+      overflow: hidden;
+    }
+
+    .tube-body::before {
+      content: "";
+      position: absolute;
+      inset: 20px 12px 22px;
+      opacity: .34;
+      background:
+        radial-gradient(ellipse at 24% 72%, rgba(41,37,28,.42) 0 1px, transparent 2px),
+        radial-gradient(ellipse at 36% 62%, rgba(41,37,28,.32) 0 1px, transparent 2px),
+        linear-gradient(145deg, transparent 0 38%, rgba(45,42,33,.34) 39% 40%, transparent 41%),
+        linear-gradient(22deg, transparent 0 44%, rgba(45,42,33,.26) 45% 46%, transparent 47%),
+        radial-gradient(ellipse at 72% 55%, transparent 0 28%, rgba(45,42,33,.26) 29% 30%, transparent 31%);
+      filter: blur(.15px);
+      pointer-events: none;
+    }
+
+    .tube-body::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 10px;
+      height: 16px;
+      border-top: 1px solid rgba(69,42,20,.45);
+      border-bottom: 1px solid rgba(255,231,170,.23);
+      background: rgba(84,51,24,.12);
+    }
+
+    .tube-front-rim {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 132px;
+      height: 34px;
+      border-radius: 50%;
+      background:
+        linear-gradient(to bottom, transparent 0 48%, rgba(137,83,38,.64) 49% 60%, #c7924f 61% 78%, #8a5529 79% 100%);
+      border-bottom: 1px solid rgba(63,38,18,.38);
+      box-shadow: 0 5px 8px rgba(54,31,15,.12);
+    }
+
+    .tube-front-rim::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      right: 7px;
+      top: 5px;
+      height: 11px;
+      border-radius: 50%;
+      border-top: 1px solid rgba(255,236,184,.34);
+      opacity: .7;
+    }
+
+    .lot-container.shake .tube-body {
+      animation: tubeBodyPulse 0.9s ease-in-out;
+    }
+
+    @keyframes tubeBodyPulse {
+      0%,100% { transform: skewX(0deg); }
+      20% { transform: skewX(-1.2deg); }
+      45% { transform: skewX(1.2deg); }
+      70% { transform: skewX(-.8deg); }
+    }
+
+    .btn-area {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 8px 0 22px;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .draw-btn {
+      position: relative;
+      padding: 13px 30px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #a43b2b, #7d251f);
+      color: #fff5df;
+      font-size: 17px;
+      letter-spacing: .22em;
+      box-shadow: 0 12px 28px rgba(114,37,28,.25), inset 0 1px 0 rgba(255,255,255,.26);
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+
+    .draw-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(114,37,28,.28), inset 0 1px 0 rgba(255,255,255,.28);
+    }
+
+    .draw-btn:active {
+      transform: translateY(1px);
+      filter: brightness(.96);
+    }
+
+    .draw-btn:disabled {
+      cursor: default;
+      opacity: .72;
+      transform: none;
+    }
+
+    .result {
+      position: relative;
+      margin: 0 auto;
+      padding: 0;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height .8s ease, opacity .6s ease, padding .6s ease;
+    }
+
+    .result.show {
+      max-height: 460px;
+      opacity: 1;
+      padding: 8px 0 0;
+    }
+
+    .paper-scroll {
+      position: relative;
+      padding: 26px 22px 22px;
+      border-radius: 18px;
+      background:
+        linear-gradient(90deg, rgba(161,116,55,.12), transparent 7%, transparent 93%, rgba(161,116,55,.12)),
+        linear-gradient(180deg, #fff7e9, #ecd9b8);
+      border: 1px solid rgba(136, 88, 39, .28);
+      box-shadow: 0 18px 38px rgba(75,47,21,.16), inset 0 0 22px rgba(134, 89, 36, .12);
+      transform: translateY(16px) scale(.98);
+      transform-origin: top center;
+    }
+
+    .result.show .paper-scroll {
+      animation: unfold .72s ease forwards;
+    }
+
+    @keyframes unfold {
+      from { transform: translateY(18px) scaleY(.78); filter: blur(1px); }
+      to { transform: translateY(0) scaleY(1); filter: blur(0); }
+    }
+
+    .paper-scroll::before,
+    .paper-scroll::after {
+      content: "";
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(117,80,38,.32), transparent);
+    }
+
+    .paper-scroll::before { top: 10px; }
+    .paper-scroll::after { bottom: 10px; }
+
+    .lot-title {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      color: var(--seal);
+      font-size: 14px;
+      letter-spacing: .18em;
+      margin-bottom: 12px;
+    }
+
+    .poem {
+      text-align: center;
+      font-size: 31px;
+      line-height: 1.42;
+      letter-spacing: .08em;
+      margin: 0 0 15px;
+      font-weight: 600;
+    }
+
+    .questions {
+      margin: 18px 0 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(126, 78, 34, .08);
+      border: 1px solid rgba(126, 78, 34, .12);
+      color: #4b4036;
+      font-size: 14px;
+      line-height: 1.82;
+    }
+
+    .questions strong {
+      color: var(--seal);
+      font-weight: 600;
+      letter-spacing: .08em;
+    }
+
+    .action {
+      margin-top: 12px;
+      text-align: center;
+      color: var(--gold);
+      font-size: 14px;
+      letter-spacing: .08em;
+    }
+
+    .hint {
+      margin: 18px auto 0;
+      width: 86%;
+      text-align: center;
+      color: rgba(47,41,36,.52);
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .floating-poem {
+      position: absolute;
+      font-size: 13px;
+      color: rgba(53,44,36,.18);
+      writing-mode: vertical-rl;
+      letter-spacing: .35em;
+      user-select: none;
+    }
+
+    .floating-poem.left { left: 18px; top: 150px; }
+    .floating-poem.right { right: 18px; top: 132px; }
+
+    @media (max-width: 390px) {
+      .card {
+        min-height: 700px;
+        padding: 30px 21px 24px;
+      }
+
+      h1 {
+        font-size: 36px;
+      }
+
+      .poem {
+        font-size: 27px;
+      }
+
+      .floating-poem {
+        display: none;
+      }
+    }
+  
+.result.show{max-height:1000px}
+.poem{font-size:clamp(21px,6.6vw,28px);letter-spacing:.04em;margin-bottom:7px}
+.source{text-align:center;font-size:13px;color:#76634e;line-height:1.6}
+.action{color:#805421;line-height:1.65}
+.hint{color:#72634f}
+#share,dialog button,dialog a{display:inline-block;color:var(--seal);border:1px solid #ad715b80;border-radius:30px;background:transparent;font:inherit;font-size:15px;padding:10px 20px;text-decoration:none;margin:10px 5px}
+#share{display:block;margin:16px auto 0}
+.result:not(.show){visibility:hidden}
+dialog{border:0;border-radius:16px;background:#f9eedc;color:var(--ink);width:min(92vw,410px);text-align:center;padding:14px}
+dialog::backdrop{background:#21190fc9}
+dialog img{display:block;max-height:65vh;max-width:100%;margin:auto}
+dialog small{display:block;margin-top:9px}
+@media(max-height:750px){.page{padding:8px}.card{padding-top:22px;min-height:0}h1{margin-top:15px}.stage{margin:0 auto;transform:scale(.87);height:266px}}
+@media(max-width:360px){.paper-scroll{padding-inline:11px}.questions{padding:10px}.card{padding-inline:16px}}
+#full{font-size:12px;margin-top:3px}.poem{font-size:clamp(19px,6.2vw,28px)}@media(max-width:350px){.poem{font-size:5.65vw}}</style>
+</head>
+<body>
+  <div class="mountains"></div>
+  <main class="page">
+    <section class="card" aria-label="诗词抽签">
+      <div title="唐 · 王维《山居秋暝》" class="floating-poem left">清泉石上流</div>
+      <div title="唐 · 王维《山居秋暝》" class="floating-poem right">明月松间照</div>
+
+      <div class="top-mark">二十支诗签</div>
+      <h1>诗中有签</h1>
+      <p class="subtitle">心中默念一个问题<br />把答案留给此刻的自己</p>
+
+      <div class="stage">
+        <div class="moon"></div>
+        <div class="table-shadow"></div>
+        <div class="lot-container" id="lotContainer">
+          <!-- 后层：筒口内壁，先放在签的后面 -->
+          <div class="tube-back" aria-hidden="true">
+            <div class="tube-mouth"></div>
+          </div>
+
+          <!-- 中层：筒内木签 -->
+          <div class="sticks" aria-hidden="true">
+            <span class="stick"></span>
+            <span class="stick"></span>
+            <span class="stick"></span>
+            <span class="stick"></span>
+            <span class="stick"></span>
+            <span class="stick"></span>
+          </div>
+
+          <div class="chosen-stick" id="chosenStick" aria-hidden="true"></div>
+
+          <!-- 前层：筒身与前沿，遮住签的下半部分 -->
+          <div class="tube-front" aria-hidden="true">
+            <div class="tube-body"></div>
+            <div class="tube-front-rim"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-area">
+        <button class="draw-btn" id="drawBtn">摇签</button>
+      </div>
+
+      <section class="result" id="result" aria-live="polite">
+        <div class="paper-scroll">
+          <div class="lot-title" id="lotTitle">第一签 · 自在</div>
+          <p class="poem" id="poem">何处江山不自由</p>
+          <div class="source" id="source"></div><div class="source" id="full"></div><div class="questions" id="questions">
+            <strong>自解此签</strong><br />
+            你最近最想从哪里松一口气？<br />
+            如果不急着证明自己，你会怎样走下一步？
+          </div>
+          <div class="action" id="action">今日小行：给自己留一段不解释的自由时间。</div>
+        </div>
+        <button id="share">分享此签</button>
+      </section>
+
+      <p class="hint">签不替你决定吉凶，只借一句诗，照见一点心意。</p>
+    </section>
+  </main>
+
+  <dialog id="pop"><img id="cardImg" alt="本次诗签分享长图"><small>长按图片保存，或下载后分享给朋友</small><button id="quit">关闭</button><a id="save">下载图片</a><button id="send" style="display:none">系统分享</button></dialog><script>
+    const lots = [
+  {
+    "title": "第一签 · 自在",
+    "poem": "何处江山不自由",
+    "questions": [
+      "你最近最想从哪里松一口气？",
+      "如果不急着证明自己，你会怎样走下一步？"
+    ],
+    "action": "今日小行：给自己留一段不解释的自由时间。",
+    "source": "明 · 陈献章《舫子》"
+  },
+  {
+    "title": "第二签 · 安适",
+    "poem": "宜醉宜游宜睡",
+    "questions": [
+      "如果今天的事都有人接手，你会先去做什么？",
+      "是想出去逛逛，还是睡到自然醒？"
+    ],
+    "action": "今日小行：挑一件喜欢的闲事，堂堂正正地做。",
+    "source": "宋 · 辛弃疾《西江月·示儿曹以家事付之》"
+  },
+  {
+    "title": "第三签 · 静处",
+    "poem": "心远地自偏",
+    "source": "东晋 · 陶渊明《饮酒二十首·其五》",
+    "questions": [
+      "最近，谁的声音盖过了你自己的？",
+      "把那句话暂时搁下，你原本怎么想？"
+    ],
+    "action": "今日小行：把手机留在屋里，去窗边站一会儿。"
+  },
+  {
+    "title": "第四签 · 蓄势",
+    "poem": "厚积而薄发",
+    "source": "宋 · 苏轼《稼说送张琥》",
+    "questions": [
+      "你悄悄练了很久的本事是什么？",
+      "拿今天的自己和半年前比，哪里已经不同了？"
+    ],
+    "action": "今日小行：翻出一件旧作，找一处如今能做得更好的地方。"
+  },
+  {
+    "title": "第五签 · 轻舟",
+    "poem": "轻舟已过万重山",
+    "source": "唐 · 李白《早发白帝城》",
+    "questions": [
+      "哪道曾让你睡不着的难关，已经过去了？",
+      "那时帮你过关的办法，今天还用得上吗？"
+    ],
+    "action": "今日小行：给当时的自己写一句迟到的报喜。"
+  },
+  {
+    "title": "第六签 · 奇遇",
+    "poem": "误入藕花深处",
+    "source": "宋 · 李清照《如梦令·常记溪亭日暮》",
+    "questions": [
+      "你有过哪次走错路，反倒遇见了好风景？",
+      "眼前这点意外，勾起了你什么好奇心？"
+    ],
+    "action": "今日小行：回家时换条熟悉却少走的路，看看沿途有什么。"
+  },
+  {
+    "title": "第七签 · 借力",
+    "poem": "善假于物也",
+    "source": "战国 · 荀子《劝学》",
+    "questions": [
+      "哪一步让你独自折腾了好久？",
+      "谁的一句指点，能省掉你半天的摸索？"
+    ],
+    "action": "今日小行：找个懂行的人，问一个具体的小问题。"
+  },
+  {
+    "title": "第八签 · 游心",
+    "poem": "乘物以游心",
+    "questions": [
+      "你可以借由哪件寻常小事，让心稍微远行一次？",
+      "今天有什么不必追求结果，只适合慢慢感受？"
+    ],
+    "action": "今日小行：认真看一朵云、一棵树，或一段光。",
+    "source": "战国 · 庄周《庄子·人间世》"
+  },
+  {
+    "title": "第九签 · 锋芒",
+    "poem": "吾剑未尝不利",
+    "questions": [
+      "你身上哪一种能力，其实一直都在？",
+      "如果少一点自我怀疑，你会先向哪里出剑？"
+    ],
+    "action": "今日小行：把一件拖延的小事利落完成。",
+    "source": "明 · 罗贯中《三国演义》第三回"
+  },
+  {
+    "title": "第十签 · 试试",
+    "poem": "绝知此事要躬行",
+    "source": "宋 · 陆游《冬夜读书示子聿》",
+    "questions": [
+      "哪件事你已经想了许多遍？",
+      "如果只试十分钟，你最想弄清什么？"
+    ],
+    "action": "今日小行：动手试一次，看看和想象差在哪儿。"
+  },
+  {
+    "title": "第十一签 · 贪玩",
+    "poem": "忙趁东风放纸鸢",
+    "source": "清 · 高鼎《村居》",
+    "questions": [
+      "小时候一放学，你最急着去玩什么？",
+      "要是今天能早放学，你会跑去哪儿？"
+    ],
+    "action": "今日小行：给自己放一刻钟的学，做件没用却开心的事。"
+  },
+  {
+    "title": "第十二签 · 北窗",
+    "poem": "不如饱吃饭，清风北窗眠",
+    "questions": [
+      "你上一次不赶时间地吃顿饭，是什么时候？",
+      "今天这份心烦里，有几分是饿了，或是困了？"
+    ],
+    "action": "今日小行：好好吃饭，认真睡觉。",
+    "source": "宋 · 吴儆《竹洲集》卷十七",
+    "full": "《子吴子某既结茆竹洲以娱亲复于居之前沼为亭以朝爽名之盖亭西面于晨兴看山为宜》"
+  },
+  {
+    "title": "第十三签 · 不惧",
+    "poem": "不喜亦不惧",
+    "questions": [
+      "什么事让你太容易被牵动？",
+      "如果不急着高兴或害怕，你能看见什么事实？"
+    ],
+    "action": "今日小行：先观察，不立刻下判断。",
+    "source": "东晋 · 陶渊明《形影神·神释》"
+  },
+  {
+    "title": "第十四签 · 云起",
+    "poem": "坐看云起时",
+    "questions": [
+      "此刻你更适合行动，还是静静等它变化？",
+      "如果不追赶答案，你愿意看它自然生成吗？"
+    ],
+    "action": "今日小行：给一个问题留出空白。",
+    "source": "唐 · 王维《终南别业》"
+  },
+  {
+    "title": "第十五签 · 自然",
+    "poem": "不须计较与安排",
+    "questions": [
+      "哪件事你已经安排得太满了？",
+      "如果松开一点，事情会不会自己露出路径？"
+    ],
+    "action": "今日小行：今天少规划一件事。",
+    "source": "宋 · 朱敦儒《西江月·日日深杯酒满》"
+  },
+  {
+    "title": "第十六签 · 明日",
+    "poem": "明日愁来明日愁",
+    "questions": [
+      "哪些担忧其实还没有真正发生？",
+      "今天真正需要处理的，只是哪一小步？"
+    ],
+    "action": "今日小行：只解决今天的问题。",
+    "source": "唐 · 罗隐《自遣》"
+  },
+  {
+    "title": "第十七签 · 真山",
+    "poem": "方知不动是真山",
+    "questions": [
+      "你是否正在被外界节奏推着走？",
+      "你的内心有什么东西，值得稳稳站住？"
+    ],
+    "action": "今日小行：为自己守住一个不被打扰的决定。",
+    "source": "宋 · 杨万里《晓行望云山》"
+  },
+  {
+    "title": "第十八签 · 行藏",
+    "poem": "用舍由时，行藏在我",
+    "questions": [
+      "眼下是适合显露，还是适合收回？",
+      "什么选择应该交给时机，什么选择必须握在自己手里？"
+    ],
+    "action": "今日小行：分清一件事里“可控”和“不可控”的部分。",
+    "source": "宋 · 苏轼《沁园春·孤馆灯青》"
+  },
+  {
+    "title": "第十九签 · 梦影",
+    "poem": "如梦幻泡影",
+    "questions": [
+      "有什么执念，正在被你看得过分真实？",
+      "如果一切都会流动，你想把心安放在哪里？"
+    ],
+    "action": "今日小行：放下一个反复抓紧的念头。",
+    "source": "姚秦 · 鸠摩罗什译《金刚般若波罗蜜经》"
+  },
+  {
+    "title": "第二十签 · 小聚",
+    "poem": "晚来天欲雪，能饮一杯无？",
+    "source": "唐 · 白居易《问刘十九》",
+    "questions": [
+      "读到这句，你最先想起了谁？",
+      "你们上一次说“改天见”，是什么时候？"
+    ],
+    "action": "今日小行：把“改天”换成一个具体的日子，约对方吃顿饭。"
+  }
+];
+
+    const drawBtn = document.getElementById("drawBtn");
+    const lotContainer = document.getElementById("lotContainer");
+    const chosenStick = document.getElementById("chosenStick");
+    const result = document.getElementById("result");
+    const lotTitle = document.getElementById("lotTitle");
+    const poem = document.getElementById("poem");
+    const questions = document.getElementById("questions");
+    const action = document.getElementById("action");
+
+    
+let current;
+const el=id=>document.getElementById(id);
+function poster(l){
+ const c=document.createElement('canvas');c.width=1080;c.height=1530;
+ const g=c.getContext('2d'),red='#973427',ink='#392b21';
+ let bg=g.createLinearGradient(0,0,0,1530);bg.addColorStop(0,'#fcf5e6');bg.addColorStop(1,'#ecdaba');g.fillStyle=bg;g.fillRect(0,0,1080,1530);
+ for(let i=0;i<52000;i++){g.fillStyle='#75411c0c';g.fillRect(Math.random()*1080,Math.random()*1530,2,2)}
+ g.fillStyle='#ce763d47';g.beginPath();g.arc(813,270,118,0,7);g.fill();
+ for(let k=0;k<4;k++){g.fillStyle=['#91857131','#676f6840','#59615b63','#34484188'][k];g.beginPath();g.moveTo(0,1530);for(let x=0;x<=1080;x++)g.lineTo(x,1290+k*65+55*Math.sin(x/177+k*2)+22*Math.cos(x/71+k)+6*Math.sin(x/14)+Math.random()*3);g.lineTo(1080,1530);g.fill()}
+ g.strokeStyle='#a27b4c';g.lineWidth=2;g.strokeRect(38,38,1004,1454);g.lineWidth=1;g.strokeRect(48,48,984,1434);
+ function line(t,y,size,color=ink,x=540){g.fillStyle=color;g.textAlign='center';g.font=size+'px "Songti SC","Noto Serif CJK SC",SimSun,serif';g.fillText(t,x,y,880)}
+ line('诗  中  有  签',140,39,red);line(l.title,263,43);
+ const parts=l.poem.split('，');parts.forEach((t,i)=>line(t,parts.length===1?450:392+i*105,88));
+ line(l.source,577,31,'#755f46');if(l.full)line(l.full,623,22,'#755f46');
+ g.fillStyle='#a7815266';g.fillRect(382,656,316,2);
+ line('自 解 此 签',745,36,red);
+ function wrap(t,y,size){g.font=size+'px "Songti SC","Noto Serif CJK SC",SimSun,serif';let a='';for(const ch of t){if(g.measureText(a+ch).width>825&&!/[。，？]/.test(ch)){line(a,y,size);a='';y+=57}a+=ch}line(a,y,size);return y+72}
+ let y=820;for(const q of l.questions)y=wrap(q,y,39);
+ line('今 日 小 行',Math.max(1080,y+12),36,red);wrap(l.action.split('：').pop(),Math.max(1150,y+82),38);
+ return c
+}
+el('quit').onclick=()=>el('pop').close();
+el('share').onclick=()=>{
+ const canvas=poster(current),url=canvas.toDataURL(),name='诗中有签-'+current.title+'.png';
+ el('cardImg').src=url;el('save').href=url;el('save').download=name;el('send').style.display='none';
+ el('pop').showModal();
+ if(navigator.canShare&&navigator.share&&window.File)canvas.toBlob(blob=>{
+ if(!blob||el('save').download!==name)return;
+ const data={files:[new File([blob],name,{type:'image/png'})]};
+ if(navigator.canShare(data)){el('send').style.display='inline-block';el('send').onclick=()=>navigator.share(data).catch(()=>{})}
+ });
+};
+
+let lastIndex = -1;
+
+    function pickLot() {
+      let index = Math.floor(Math.random() * lots.length);
+      if (lots.length > 1) {
+        while (index === lastIndex) {
+          index = Math.floor(Math.random() * lots.length);
+        }
+      }
+      lastIndex = index;
+      return lots[index];
+    }
+
+    function renderLot(lot) {
+      current=lot;
+      document.getElementById('source').textContent=lot.source;
+      el('full').textContent=lot.full||'';
+      poem.style.whiteSpace="pre-line";
+      lotTitle.textContent = lot.title;
+      poem.textContent = lot.poem.replace('，','，\n');
+      questions.innerHTML = `<strong>自解此签</strong><br />${lot.questions.join("<br />")}`;
+      action.textContent = lot.action;
+    }
+
+    drawBtn.addEventListener("click", () => {
+      drawBtn.disabled = true;
+      drawBtn.textContent = "摇签中";
+      result.classList.remove("show");
+      chosenStick.classList.remove("show");
+
+      void lotContainer.offsetWidth;
+      lotContainer.classList.add("shake");
+
+      setTimeout(() => {
+        chosenStick.classList.add("show");
+      }, 520);
+
+      setTimeout(() => {
+        const lot = pickLot();
+        renderLot(lot);
+        result.classList.add("show");
+        setTimeout(()=>{if(result.getBoundingClientRect().bottom>innerHeight)result.scrollIntoView({block:"center",behavior:"smooth"})},830);
+      }, 1320);
+
+      setTimeout(() => {
+        lotContainer.classList.remove("shake");
+        drawBtn.disabled = false;
+        drawBtn.textContent = "再抽一签";
+      }, 1900);
+    });
+  </script>
+</body>
+</html>
